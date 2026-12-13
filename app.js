@@ -32,7 +32,8 @@ function render(){
   document.title=d.title+' | FRAME Industries';
   $('t-title').textContent=d.title; $('t-lead').textContent=d.lead; $('t-hub').textContent=d.hub;
   $('brand-sub').textContent=d.brand; $('search').placeholder=d.search; $('search').setAttribute('aria-label',d.search);
-  document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('active',b.dataset.lang===STATE.lang));
+  const languageSelect = $('languageSelect');
+  if (languageSelect) languageSelect.value = manual || 'auto';
   const items=STATE.files.filter(f=>f.name!=='README.txt' && f.name!=='.gitkeep').filter(f=>(f.name+' '+f.name.split('.').pop()).toLowerCase().includes(STATE.q.trim().toLowerCase()));
   $('result-count').textContent=items.length?items.length+' '+d.count:'';
   const grid=$('grid'); grid.replaceChildren();
@@ -61,11 +62,12 @@ async function loadFiles(){
     render();
   }catch(error){console.error('FRAME VR library:',error);$('grid').textContent=t().error;}
 }
-document.querySelectorAll('.langs button').forEach(button=>button.addEventListener('click',()=>{
-  const next=button.dataset.lang;
-  if(next==='auto'){localStorage.removeItem('frame-language');manual='';STATE.lang=browserLang;}
+const languageSelect = $('languageSelect');
+if (languageSelect) languageSelect.addEventListener('change',()=>{
+  const next=languageSelect.value;
+  if(next==='auto'){manual='auto';STATE.lang=browserLang;localStorage.setItem('frame-language','auto');}
   else {if(!supported.includes(next))return;STATE.lang=next;localStorage.setItem('frame-language',next);manual=next;}
   render();
-}));
+});
 $('search').addEventListener('input',event=>{STATE.q=event.target.value||'';render();});
 render();loadFiles();
