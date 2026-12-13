@@ -62,8 +62,10 @@ async function loadFiles(){
   }catch(error){console.error('FRAME VR library:',error);$('grid').textContent=t().error;}
 }
 document.querySelectorAll('.langs button').forEach(button=>button.addEventListener('click',()=>{
-  const next=button.dataset.lang;if(!supported.includes(next))return;
-  STATE.lang=next;localStorage.setItem('frame-language',next);manual=next;render();
+  const next=button.dataset.lang;
+  if(next==='auto'){localStorage.removeItem('frame-language');manual='';STATE.lang=browserLang;}
+  else {if(!supported.includes(next))return;STATE.lang=next;localStorage.setItem('frame-language',next);manual=next;}
+  render();
 }));
 $('search').addEventListener('input',event=>{STATE.q=event.target.value||'';render();});
 render();loadFiles();
